@@ -108,3 +108,58 @@ TuneMatch is a dark-mode, Spotify-inspired front-end experience that turns song 
 - **Search Input & Sample Pills**: Typing filters the catalog autocomplete list in real time; pressing Enter, clicking **Analyze & Curate**, or clicking a sample pill resolves a catalog match (or synthesizes a deterministic custom track profile) and transitions to `analyzing`.
 - **Neural Visualizer**: Automatically steps through the 4 status captions over 2.8 seconds with synchronized synaptic pulse animations before transitioning seamlessly into `results`.
 - **Recommendation Cards & Seed Card**: Hovering reveals the emerald play button; clicking toggles the Web Audio synth preview for that track and activates the bottom **MiniAudioPlayer**. Clicking **Search Another Track** resets cleanly back to `search`.
+
+---
+
+## 5. Setup & Deployment
+
+### Prerequisites
+
+- **Node.js 22.x** (recommended) and **npm**
+- **Google Gemini API Key** — required for server-side Gemini AI features via `@google/genai` (get one from [Google AI Studio](https://aistudio.google.com/apikey))
+
+### API Dependencies
+
+| Service / SDK | Purpose | API Key Required? |
+| :--- | :--- | :--- |
+| **Google Gemini API (`@google/genai`)** | Server-side AI capabilities (loaded via `GEMINI_API_KEY` and `dotenv`) | **Yes** (`GEMINI_API_KEY`) |
+| **Apple iTunes Search API** (`itunes.apple.com`) | Live global song search, metadata, and `600×600` album artwork via `/api/music/search` & `/api/music/curate` | No (public API; requires internet access) |
+| **Apple iTunes Audio CDN** (`audio-ssl.itunes.apple.com`) | Official 30-second AAC/MP4 previews proxied through `/api/music/audio` for playback and Web Audio DSP analysis | No (public stream) |
+| **Google Fonts** (`fonts.googleapis.com`) | Loads `Plus Jakarta Sans` and `JetBrains Mono` in `index.html` (graceful system fallback offline) | No |
+
+### Local Development Setup
+
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
+   *(If you are on npm 11+ and `postinstall` scripts are blocked, run `npm install-scripts approve @google/genai esbuild protobufjs` followed by `npm rebuild`.)*
+
+2. **Configure environment variables (`.env`)**
+   Create a `.env` file in the project root (already excluded from Git via `.gitignore`) and add your Gemini API key:
+   ```env
+   # Google Gemini API key from https://aistudio.google.com/apikey
+   GEMINI_API_KEY="your_gemini_api_key_here"
+
+   # Optional: custom server port (defaults to 3000)
+   PORT=3000
+   ```
+   > **Security note:** Keep `GEMINI_API_KEY` strictly server-side (`process.env.GEMINI_API_KEY`). Never prefix it with `VITE_` or commit `.env` to Git. When deploying (e.g., on Vercel), add `GEMINI_API_KEY` in your host's **Environment Variables** dashboard instead.
+
+3. **Start the local development server**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+4. **Production build & run locally**
+   ```bash
+   npm run build
+   NODE_ENV=production npm start
+   ```
+   *(On Windows PowerShell: `$env:NODE_ENV="production"; npm start`)*
+
+5. **Type-check**
+   ```bash
+   npm run lint
+   ```
