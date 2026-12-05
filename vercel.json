@@ -1,0 +1,17 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/favicon.ico", "destination": "/favicon.svg" },
+    {
+      "source": "/((?!api/|assets/|src/|favicon\\.svg|favicon\\.ico).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
